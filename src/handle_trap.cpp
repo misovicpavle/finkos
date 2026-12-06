@@ -67,13 +67,13 @@ extern "C" void handle_trap() noexcept {
     //async interrupt - 1 OR sync exception - 0
     uint64_t isInterrupt = (scause >> 63);
     uint64_t errorCode = scause & ~(1ULL << 63);
-    switch(isInterrupt) {
+    switch (isInterrupt) {
         case 1: //bit is 1 - async interrupt
             /* READING THE SIP REGISTER - SUPERVISOR INTERRUPT PENDING */
             /* its triggered when a interrupt happens - we inspect/clear SIP: */
             uint64_t SIP;
             asm volatile("csrr %0, sip" : "=r"(SIP)); 
-            switch(errorCode) {
+            switch (errorCode) {
                 case 1: /* Supervisor Software Interrupt Pending - SSIP */
                     uint64_t newSIP = SIP & ~(1ULL << 1); // reset SSIP in SIP
                     asm volatile("csrw sip, %0" : : "r"(newSIP)); //write it back
@@ -90,7 +90,7 @@ extern "C" void handle_trap() noexcept {
             }
             break;
         case 0: //bit is 0 - sync exception
-            switch(errorCode) {
+            switch (errorCode) {
                 case 8: /* Syscall from U-mode */
                     break; 
                 case 9: /* Syscall from S-mode */
