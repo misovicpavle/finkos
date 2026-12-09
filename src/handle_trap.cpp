@@ -20,10 +20,10 @@
     asm volatile (
     "assembly code" // Template string
     : outputs       // 1st colon: Writes assembly register values into C++ variables. r no prefix, +r, =r
-                    +r - takes cpp variable value, loads into a asm register, asm modifies its value, and updates the cpp variable
-                    =r - overwrites the cpp variable with the asm register value
-                    noprefix r - only read my cpp variable, dont write anything back to my cpp variable
+                    +r - takes cpp variable value, loads into a asm register, asm modifies its value, and overwrites the cpp variable
+                    =r - overwrites the cpp variable as well as +r, but doesnt use the cpp variable to start the computation, it uses whatever the register had
     : inputs        // 2nd colon: Loads C++ variables into registers for assembly to read. only r
+                    noprefix r - only read my cpp variable and do a computation with it, dont write anything back to my cpp variable
     : clobbers      // 3rd colon: Tells GCC which registers/memory were overwritten.
     );
     */
