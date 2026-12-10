@@ -20,10 +20,10 @@
     asm volatile (
     "assembly code" // Template string
     : outputs       // 1st colon: Writes assembly register values into C++ variables. r no prefix, +r, =r
-                    +r - takes cpp variable value, loads into a asm register, asm modifies its value, and updates the cpp variable
-                    =r - overwrites the cpp variable with the asm register value
-                    noprefix r - only read my cpp variable, dont write anything back to my cpp variable
+                    +r - takes cpp variable value, loads into a asm register, asm modifies its value, and overwrites the cpp variable
+                    =r - overwrites the cpp variable as well as +r, but doesnt use the cpp variable to start the computation, it uses whatever the register had
     : inputs        // 2nd colon: Loads C++ variables into registers for assembly to read. only r
+                    noprefix r - only read my cpp variable and do a computation with it, dont write anything back to my cpp variable
     : clobbers      // 3rd colon: Tells GCC which registers/memory were overwritten.
     );
     */
@@ -67,13 +67,13 @@ extern "C" void handle_trap() noexcept {
     //async interrupt - 1 OR sync exception - 0
     uint64_t isInterrupt = (scause >> 63);
     uint64_t errorCode = scause & ~(1ULL << 63);
-    switch(isInterrupt) {
+    switch (isInterrupt) {
         case 1: //bit is 1 - async interrupt
             /* READING THE SIP REGISTER - SUPERVISOR INTERRUPT PENDING */
             /* its triggered when a interrupt happens - we inspect/clear SIP: */
             uint64_t SIP;
             asm volatile("csrr %0, sip" : "=r"(SIP)); 
-            switch(errorCode) {
+            switch (errorCode) {
                 case 1: /* Supervisor Software Interrupt Pending - SSIP */
                     uint64_t newSIP = SIP & ~(1ULL << 1); // reset SSIP in SIP
                     asm volatile("csrw sip, %0" : : "r"(newSIP)); //write it back
@@ -90,7 +90,7 @@ extern "C" void handle_trap() noexcept {
             }
             break;
         case 0: //bit is 0 - sync exception
-            switch(errorCode) {
+            switch (errorCode) {
                 case 8: /* Syscall from U-mode */
                     break; 
                 case 9: /* Syscall from S-mode */
